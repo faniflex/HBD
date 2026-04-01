@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>🎂 MELKAMU GIRMA · BIRTHDAY VAULT · INFINITE HBD SONG 🎂</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+      font-family: 'Fira Code', 'JetBrains Mono', 'SF Mono', 'Inter', monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
+    }
+
+    /* matrix rain overlay */
+    .matrix-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.18;
+    }
+
+    .app-container {
+      max-width: 700px;
+      width: 100%;
+      background: rgba(10, 20, 30, 0.78);
+      backdrop-filter: blur(18px);
+      border-radius: 2rem;
+      border: 1px solid rgba(0, 255, 255, 0.4);
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 255, 255, 0.2), 0 0 20px rgba(0, 255, 255, 0.15);
+      overflow: hidden;
+      z-index: 2;
+      position: relative;
+    }
+
+    /* LOCK SCREEN — TERMINAL STYLE (NO HINTS) */
+    .lock-screen {
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 1.5rem;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+    }
+
+    .terminal-header {
+      background: #1e1f2c;
+      padding: 0.7rem 1rem;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #0ff3;
+    }
+    .terminal-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ff5f56;
+    }
+    .terminal-dot:nth-child(2) { background: #ffbd2e; }
+    .terminal-dot:nth-child(3) { background: #27c93f; }
+    .terminal-title {
+      color: #8ab3cf;
+      font-size: 0.75rem;
+      font-family: monospace;
+      margin-left: 8px;
+    }
+    .terminal-body {
+      background: #0c0f1c;
+      padding: 1.8rem 1.5rem;
+      border-radius: 0 0 12px 12px;
+      border: 1px solid #0ff2;
+      border-top: none;
+    }
+    .prompt-line {
+      color: #0f0;
+      font-family: monospace;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .prompt-symbol {
+      color: #0f0;
+      font-weight: bold;
+    }
+    .lock-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-top: 0.8rem;
+    }
+    .pin-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #pinInput {
+      flex: 2;
+      background: #010a10;
+      border: 1.5px solid #0ff7;
+      color: #0ff;
+      padding: 0.9rem 1rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 1.2rem;
+      border-radius: 14px;
+      outline: none;
+      letter-spacing: 2px;
+      text-align: center;
+      font-weight: 600;
+    }
+    #pinInput:focus {
+      border-color: #0ff;
+      box-shadow: 0 0 14px #0ff6;
+    }
+    .submit-btn {
+      background: linear-gradient(90deg, #0a2f2f, #0a4c4c);
+      border: 1px solid #0ff;
+      color: #0ff;
+      padding: 0.9rem 1.5rem;
+      font-family: monospace;
+      font-weight: bold;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 0.9rem;
+    }
+    .submit-btn:active {
+      transform: scale(0.97);
+      background: #0ff3;
+    }
+    .error-msg {
+      color: #ff5c8a;
+      font-family: monospace;
+      font-size: 0.8rem;
+      min-height: 2rem;
+      text-shadow: 0 0 3px rgba(255,0,100,0.5);
+      font-weight: bold;
+    }
+
+    /* MAIN APP */
+    .main-app {
+      display: none;
+      flex-direction: column;
+      animation: fadeInUp 0.5s ease;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.2rem;
+      background: rgba(0, 255, 255, 0.08);
+      border-bottom: 1px solid #0ff4;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .sys-info {
+      font-family: monospace;
+      font-size: 0.65rem;
+      color: #0ff;
+      word-break: break-word;
+    }
+    .audio-controls-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .audio-controller {
+      background: #0a2a2a;
+      border: none;
+      color: #0ff;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      cursor: pointer;
+      font-family: monospace;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+      transition: 0.2s;
+      touch-action: manipulation;
+    }
+    .audio-controller:active {
+      background: #0ff4;
+      transform: scale(0.96);
+    }
+    .volume-slider {
+      width: 100px;
+      height: 5px;
+      cursor: pointer;
+      background: #2a6f8f;
+      border-radius: 10px;
+      accent-color: #0ff;
+    }
+
+    /* TABS */
+    .cyber-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.8rem 0.8rem 0;
+      background: #05161e30;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 0.6rem 1rem;
+      font-family: 'Fira Code', monospace;
+      font-weight: 600;
+      color: #9cdbff;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: 0.2s;
+      font-size: 0.8rem;
+      border-radius: 12px 12px 0 0;
+      touch-action: manipulation;
+    }
+    .tab-btn.active {
+      color: #0ff;
+      border-bottom: 2px solid #0ff;
+      text-shadow: 0 0 6px cyan;
+      background: rgba(0,255,255,0.15);
+    }
+
+    .pages-container {
+      padding: 1.2rem;
+      min-height: 470px;
+    }
+    .page {
+      display: none;
+      animation: glitchFade 0.3s ease;
+    }
+    .page.active-page {
+      display: block;
+    }
+    @keyframes glitchFade {
+      0% { opacity: 0; transform: translateX(-6px);}
+      100% { opacity: 1; transform: translateX(0);}
+    }
+
+    /* MESSAGE CARD */
+    .message-card {
+      background: rgba(0, 20, 30, 0.75);
+      border: 1px solid #0ff6;
+      border-radius: 28px;
+      padding: 1.5rem;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+    .glitch-text {
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0ff;
+      text-shadow: 2px 2px 0px #ff00cc, -1px -1px 0px #00ffcc;
+      letter-spacing: 2px;
+    }
+    .cyber-message {
+      margin-top: 1.2rem;
+      color: #c2e4ff;
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+    .highlight-name {
+      color: #ff99dd;
+      text-shadow: 0 0 4px #ff44aa;
+      font-weight: bold;
+    }
+
+    /* GALLERY  TOUCH FRIENDLY */
+    .gallery-3d {
+      background: #02121c;
+      border-radius: 32px;
+      padding: 1rem;
+      border: 1px solid cyan;
+    }
+    .carousel-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .carousel-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #000000aa;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,255,255,0.2);
+    }
+    #advancedCarouselImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.2s;
+      pointer-events: none;
+    }
+    .carousel-caption {
+      text-align: center;
+      margin: 0.8rem 0;
+      font-family: monospace;
+      color: #bbf0ff;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+    .carousel-controls {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 0.6rem 0;
+    }
+    .ctrl-neon {
+      background: none;
+      border: 1px solid #0ff;
+      color: #0ff;
+      font-size: 1.2rem;
+      font-weight: bold;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.15s;
+      touch-action: manipulation;
+      min-width: 100px;
+    }
+    .ctrl-neon:active {
+      background: #0ff3;
+      transform: scale(0.96);
+    }
+    .photo-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .photo-dot {
+      width: 10px;
+      height: 10px;
+      background: #2a6f8f;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .photo-dot.active-dot {
+      background: #0ff;
+      box-shadow: 0 0 10px cyan;
+      transform: scale(1.4);
+    }
+
+    /* GIFT PAGE */
+    .gift-holo {
+      background: linear-gradient(135deg, #0f172a, #0a0f1c);
+      border: 1px solid rgba(0, 255, 255, 0.6);
+      border-radius: 32px;
+      padding: 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .gift-holo::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 0deg, cyan, magenta, cyan);
+      opacity: 0.12;
+      animation: rotate 12s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes rotate {
+      100% { transform: rotate(360deg);}
+    }
+    .gift-title {
+      font-size: 1.6rem;
+      color: #0ff;
+      text-shadow: 0 0 6px cyan;
+    }
+    .gift-badge-adv {
+      background: #0ff2;
+      display: inline-block;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-family: monospace;
+      margin: 0.8rem 0;
+      font-size: 0.8rem;
+    }
+    .experience-assets {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+    .gift-row {
+      background: #0f212ecc;
+      padding: 0.8rem;
+      border-radius: 20px;
+      border-left: 4px solid #0ff;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    .heart-icon {
+      color: #ff88bb;
+    }
+    footer {
+      font-size: 0.6rem;
+      text-align: center;
+      padding: 0.8rem;
+      border-top: 1px solid cyan;
+      color: #7c9eb0;
+      font-family: monospace;
+    }
+
+    @media (max-width: 550px) {
+      .glitch-text { font-size: 1.2rem; letter-spacing: 1px; }
+      .tab-btn { padding: 0.45rem 0.8rem; font-size: 0.7rem; }
+      .pages-container { padding: 0.9rem; }
+      .gift-title { font-size: 1.3rem; }
+      .ctrl-neon { padding: 0.35rem 0.8rem; min-width: 80px; font-size: 0.9rem; }
+      .status-bar { flex-direction: column; align-items: stretch; }
+      .audio-controls-group { justify-content: space-between; }
+      .submit-btn, #pinInput { font-size: 1rem; padding: 0.7rem; }
+    }
+    .shakeEffect {
+      animation: shakeAnim 0.4s ease;
+    }
+    @keyframes shakeAnim {
+      0%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} 100%{transform:translateX(0)}
+    }
+  </style>
+</head>
+<body>
+<canvas id="matrixCanvas" class="matrix-overlay"></canvas>
+<div class="app-container">
+  <!-- LOCK SCREEN (NO HINTS, NO CODE LEAKS) -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="terminal-header">
+      <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+      <span class="terminal-title">melkamu@birthday_vault: ~/private_access</span>
+    </div>
+    <div class="terminal-body">
+      <div class="prompt-line">
+        <span class="prompt-symbol">➜</span>
+        <span>🔐 SECURE VAULT · BIRTHDAY TREASURE</span>
+      </div>
+      <div class="prompt-line">
+        <span class="prompt-symbol">></span>
+        <span>Enter 4-digit access code</span>
+      </div>
+      <div class="lock-input-group">
+        <div class="pin-row">
+          <input type="password" id="pinInput" placeholder="****" autocomplete="off" inputmode="numeric" pattern="\d*" maxlength="4">
+          <button class="submit-btn" id="unlockBtn">UNLOCK ⚡</button>
+        </div>
+        <div id="errorMsg" class="error-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP (UNLOCKED) -->
+  <div id="mainApp" class="main-app">
+    <div class="status-bar">
+      <div class="sys-info">🖥️ GIFT_UNLOCKED | 🎂 MELKAMU GIRMA · BIRTHDAY_MODE</div>
+      <div class="audio-controls-group">
+        <button id="playPauseBtn" class="audio-controller">🔊 PLAY HBD SONG 🔁</button>
+        <input type="range" id="volumeControl" class="volume-slider" min="0" max="100" value="85">
+        <span style="color:#0ff; font-size:0.7rem;">🎧</span>
+      </div>
+    </div>
+    <div class="cyber-tabs">
+      <button class="tab-btn active" data-page="msgCyber">💌 MESSAGE</button>
+      <button class="tab-btn" data-page="photoCyber">📸 GALLERY</button>
+      <button class="tab-btn" data-page="giftCyber">🎁 EXPERIENCE</button>
+    </div>
+    <div class="pages-container">
+      <!-- MESSAGE PAGE -->
+      <div id="msgCyber" class="page active-page">
+        <div class="message-card">
+          <div class="glitch-text">🎂 HAPPY BIRTHDAY, MELKAMU! 🎂</div>
+          <div class="cyber-message">
+            <p>🚀 To my legendary co-architect, debugging wizard, and the guy who makes every moment legendary.</p>
+            <p>💾 <strong>// SYSTEM LOG:</strong> Our journey shaped everything — memories, laughs, and unbreakable bond.</p>
+            <p>✨ May your life have <strong>zero bugs</strong> and <strong>infinite joy</strong>. ✨<br>
+            You're the core memory that never fades.</p>
+            <p style="margin-top: 1rem;">🎉🎂 <strong>root@birthday:~# love you, brother! Here's to infinite adventures! 🎂🎉</strong></p>
+            <p style="margin-top: 0.8rem;">💙 <em>— Your best friend, forever grateful 💙</em></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHOTO PAGE (TOUCH SWIPE ENABLED) -->
+      <div id="photoCyber" class="page">
+        <div class="gallery-3d" id="galleryTouchZone">
+          <div class="carousel-stage">
+            <div class="carousel-frame">
+              <img id="advancedCarouselImg" alt="memory moment" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+          </div>
+          <div class="carousel-caption" id="carouselCaptionAdv">✨ memory capsule ✨</div>
+          <div class="carousel-controls">
+            <button id="prevPhotoBtn" class="ctrl-neon">◀ PREV</button>
+            <button id="nextPhotoBtn" class="ctrl-neon">NEXT ▶</button>
+          </div>
+          <div id="dynamicDots" class="photo-dots"></div>
+          <div style="font-size: 0.65rem; text-align:center; margin-top:8px;">👆 swipe left/right on image to navigate</div>
+        </div>
+      </div>
+
+      <!-- GIFT PAGE -->
+      <div id="giftCyber" class="page">
+        <div class="gift-holo">
+          <div class="gift-title">✨ THE EXPERIENCE GIFT ✨</div>
+          <div class="gift-badge-adv">🎁 for melkamu · from the heart 🎁</div>
+          <div class="experience-assets">
+            <div class="gift-row"><span class="heart-icon">❤️</span> <strong>Unforgettable Birthday Dinner</strong> — Rooftop feast, my treat, your favorite cuisine.</div>
+            <div class="gift-row"><span class="heart-icon">🎮</span> <strong>Ultimate Gaming & Code Marathon Night</strong> — Pizza, energy, building projects until sunrise.</div>
+            <div class="gift-row"><span class="heart-icon">📸</span> <strong>Memory Scrapbook (Digital + Physical)</strong> — Our journey captured with inside jokes and highlights.</div>
+            <div class="gift-row"><span class="heart-icon">🧘</span> <strong>Wellness Day + Adventure</strong> — Hiking trip or escape room — your call, new memories.</div>
+            <div class="gift-row"><span class="heart-icon">💻</span> <strong>Custom Dev Playlist + USB</strong> — Curated tracks that define our friendship.</div>
+          </div>
+          <div style="margin-top: 1rem; border-top: 1px dashed cyan; padding-top: 0.8rem;">
+            <span>🎯 <strong>Redeem anytime:</strong> Because the best gift is <em>time together</em>. 💙</span><br>
+            <span style="font-size: 0.8rem;">✨ Melkamu Girma — you're not just a friend, you're family. Here's to forever! 🚀</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer>⚡ BIRTHDAY VAULT · INFINITE SONG MODE · PERSONALIZED FOR MELKAMU ⚡</footer>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- NO PIN HINTS ANYWHERE ----------
+    const CORRECT_PIN = "2021";     // hidden logic, no UI hints
+
+    // ---------- GLOBALS FOR LOOPING LOUD HBD SONG ----------
+    let audioCtx = null;
+    let masterGain = null;          // persistent master volume
+    let isLoopActive = false;       // whether infinite loop is active
+    let currentPlayTimeout = null;
+    let isPlayingNow = false;       // prevent overlapping play calls
+    let currentVolume = 0.85;       // loud default (85%)
+    
+    // Melody: Happy Birthday (full version, clear frequencies)
+    const happyBirthdayNotes = [
+      { freq: 392.00, dur: 0.45 },  // G4 Happy
+      { freq: 392.00, dur: 0.45 },  // G4 Birth-
+      { freq: 440.00, dur: 0.8 },   // A4 day
+      { freq: 392.00, dur: 0.8 },   // G4 to
+      { freq: 523.25, dur: 0.8 },   // C5 you
+      { freq: 493.88, dur: 1.2 },   // B4 hold
+      { freq: 392.00, dur: 0.45 },
+      { freq: 392.00, dur: 0.45 },
+      { freq: 440.00, dur: 0.8 },
+      { freq: 392.00, dur: 0.8 },
+      { freq: 587.33, dur: 0.8 },
+      { freq: 523.25, dur: 1.2 },
+      { freq: 392.00, dur: 0.45 },
+      { freq: 392.00, dur: 0.45 },
+      { freq: 783.99, dur: 0.8 },
+      { freq: 659.25, dur: 0.8 },
+      { freq: 523.25, dur: 0.8 },
+      { freq: 493.88, dur: 0.8 },
+      { freq: 440.00, dur: 0.8 },
+      { freq: 698.46, dur: 0.5 },
+      { freq: 698.46, dur: 0.4 },
+      { freq: 659.25, dur: 0.5 },
+      { freq: 523.25, dur: 0.8 },
+      { freq: 587.33, dur: 0.9 },
+      { freq: 523.25, dur: 1.5 }
+    ];
+    
+    // Function to stop all playback and cancel loop
+    async function terminateAudioAndLoop() {
+      if (currentPlayTimeout) {
+        clearTimeout(currentPlayTimeout);
+        currentPlayTimeout = null;
+      }
+      if (audioCtx) {
+        try {
+          // disconnect and close gracefully
+          if (masterGain) masterGain.disconnect();
+          await audioCtx.close();
+        } catch(e) { /* ignore */ }
+      }
+      audioCtx = null;
+      masterGain = null;
+      isPlayingNow = false;
+      isLoopActive = false;
+    }
+    
+    // set volume on existing master gain
+    function updateVolume(value) {
+      currentVolume = Math.min(1, Math.max(0, value));
+      if (masterGain) {
+        masterGain.gain.value = currentVolume;
+      }
+    }
+    
+    // Play the full song once using current audioCtx/masterGain. Returns promise when finished.
+    async function playFullSongOnce() {
+      if (!audioCtx || !masterGain) {
+        console.warn("no audio context");
+        return;
+      }
+      // resume if suspended (mobile)
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+      const startTime = audioCtx.currentTime;
+      let scheduleTime = startTime;
+      for (let i = 0; i < happyBirthdayNotes.length; i++) {
+        const note = happyBirthdayNotes[i];
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = note.freq;
+        // louder amplitude (0.5 for strong presence)
+        noteGain.gain.value = 0.52;
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, scheduleTime + note.dur);
+        osc.connect(noteGain);
+        noteGain.connect(masterGain);
+        osc.start(scheduleTime);
+        osc.stop(scheduleTime + note.dur);
+        scheduleTime += note.dur;
+      }
+      const totalDuration = scheduleTime - startTime;
+      return new Promise((resolve) => {
+        const timeoutId = setTimeout(() => {
+          resolve();
+        }, totalDuration * 1000 + 50);
+        // store to avoid overlapping if cancelled
+        if (currentPlayTimeout) clearTimeout(currentPlayTimeout);
+        currentPlayTimeout = timeoutId;
+      });
+    }
+    
+    // Infinite loop runner (loud and continuous)
+    async function startInfiniteLoop() {
+      if (isLoopActive) return;
+      // cleanup any existing before fresh start
+      await terminateAudioAndLoop();
+      
+      // create fresh AudioContext and master gain (loud)
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = currentVolume;
+      masterGain.connect(audioCtx.destination);
+      
+      isLoopActive = true;
+      isPlayingNow = false;
+      
+      // recursive loop
+      const runLoop = async () => {
+        while (isLoopActive && audioCtx && masterGain) {
+          try {
+            isPlayingNow = true;
+            await playFullSongOnce();
+            isPlayingNow = false;
+            if (!isLoopActive) break;
+            // tiny gap for cleanliness but loop continues
+            await new Promise(r => setTimeout(r, 80));
+          } catch (err) {
+            console.warn("loop error", err);
+            break;
+          }
+        }
+        // if loop ends naturally, ensure flags reset
+        if (!isLoopActive) {
+          await terminateAudioAndLoop();
+        }
+      };
+      runLoop();
+    }
+    
+    async function stopInfiniteLoop() {
+      isLoopActive = false;
+      await terminateAudioAndLoop();
+      // update button text
+      const playBtn = document.getElementById('playPauseBtn');
+      if (playBtn) playBtn.innerHTML = "🔊 PLAY HBD SONG 🔁";
+    }
+    
+    async function toggleLoop() {
+      if (isLoopActive) {
+        await stopInfiniteLoop();
+      } else {
+        await startInfiniteLoop();
+        const playBtn = document.getElementById('playPauseBtn');
+        if (playBtn) playBtn.innerHTML = "⏸️ PAUSE SONG ⏸️";
+      }
+    }
+    
+    // volume slider binding
+    const volumeSlider = document.getElementById('volumeControl');
+    if (volumeSlider) {
+      volumeSlider.addEventListener('input', (e) => {
+        let val = parseInt(e.target.value, 10) / 100;
+        updateVolume(val);
+      });
+      // initial loud: 85%
+      volumeSlider.value = 85;
+      updateVolume(0.85);
+    }
+    
+    // -------- UNLOCK LOGIC: remove any hints + auto-start LOUD INFINITE SONG --------
+    const lockDiv = document.getElementById('lockScreen');
+    const mainDiv = document.getElementById('mainApp');
+    const pinField = document.getElementById('pinInput');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const errorSpan = document.getElementById('errorMsg');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    
+    if (playPauseBtn) {
+      playPauseBtn.addEventListener('click', toggleLoop);
+    }
+    
+    async function unlockSystem() {
+      const entered = pinField.value.trim();
+      if (entered === CORRECT_PIN) {
+        lockDiv.style.display = 'none';
+        mainDiv.style.display = 'flex';
+        errorSpan.innerText = "";
+        // remove any residual audio, start INFINITE LOUD SONG after user gesture (unlock click)
+        await stopInfiniteLoop();
+        // start infinite loop (loud & repeating)
+        await startInfiniteLoop();
+        // update button text to reflect playing
+        const playBtn = document.getElementById('playPauseBtn');
+        if (playBtn) playBtn.innerHTML = "⏸️ PAUSE SONG ⏸️";
+        
+        // optional: console no hints
+        console.log("%c✨ ACCESS GRANTED · INFINITE BIRTHDAY SONG ACTIVE ✨", "color: cyan");
+      } else {
+        errorSpan.innerText = "[ACCESS DENIED] Invalid code. Try again.";
+        pinField.classList.add('shakeEffect');
+        setTimeout(() => pinField.classList.remove('shakeEffect'), 400);
+        pinField.value = "";
+        pinField.focus();
+      }
+    }
+    
+    if (unlockBtn) unlockBtn.addEventListener('click', unlockSystem);
+    if (pinField) pinField.addEventListener('keypress', (e) => { if(e.key === 'Enter') unlockSystem(); });
+    
+    // ---------- PHOTO GALLERY (with swipe for mobile) ----------
+    const memoryGallery = [
+      { url: "IMG_20250601_115150.jpg", caption: "📌 2024 — First big project together" },
+      { url: "photo_2025-01-18_18-41-33.jpg", caption: "☕ Epiphany celebration — legendary shot" },
+      { url: "photo_2025-01-18_18-42-44.jpg", caption: "🌲 Sunset memories" },
+      { url: "photo_2025-01-18_21-00-55.jpg", caption: "❤️ Friends & joy" },
+      { url: "photo_2025-03-29_17-23-12.jpg", caption: "💻 Abrehot library tour" },
+      { url: "photo_2025-04-06_11-24-11.jpg", caption: "🎂 Kenber project — unforgettable moments" },
+      { url: "photo_2025-08-06_20-32-39.jpg", caption: "🚀 Visiting HOPR — proud day!" },
+      { url: "photo_2026-04-02_00-24-45.jpg", caption: "🏆 AI learning adventures" }
+    ];
+    let photoIndex = 0;
+    const carouselImg = document.getElementById('advancedCarouselImg');
+    const captionEl = document.getElementById('carouselCaptionAdv');
+    const prevBtn = document.getElementById('prevPhotoBtn');
+    const nextBtn = document.getElementById('nextPhotoBtn');
+    const dotsContainer = document.getElementById('dynamicDots');
+    
+    function updatePhotoGallery() {
+      if (!carouselImg) return;
+      carouselImg.src = memoryGallery[photoIndex].url;
+      captionEl.innerText = memoryGallery[photoIndex].caption;
+      const dots = document.querySelectorAll('.photo-dot');
+      dots.forEach((dot, idx) => {
+        if (idx === photoIndex) dot.classList.add('active-dot');
+        else dot.classList.remove('active-dot');
+      });
+    }
+    
+    function renderDots() {
+      if (!dotsContainer) return;
+      dotsContainer.innerHTML = '';
+      memoryGallery.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.classList.add('photo-dot');
+        if (idx === photoIndex) dot.classList.add('active-dot');
+        dot.addEventListener('click', () => {
+          photoIndex = idx;
+          updatePhotoGallery();
+        });
+        dotsContainer.appendChild(dot);
+      });
+    }
+    
+    if (prevBtn && nextBtn) {
+      prevBtn.addEventListener('click', () => {
+        photoIndex = (photoIndex - 1 + memoryGallery.length) % memoryGallery.length;
+        updatePhotoGallery();
+      });
+      nextBtn.addEventListener('click', () => {
+        photoIndex = (photoIndex + 1) % memoryGallery.length;
+        updatePhotoGallery();
+      });
+    }
+    
+    // mobile touch swipe on gallery container
+    const galleryZone = document.getElementById('galleryTouchZone');
+    let touchStartX = 0;
+    if (galleryZone) {
+      galleryZone.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      galleryZone.addEventListener('touchend', (e) => {
+        const endX = e.changedTouches[0].screenX;
+        const diff = endX - touchStartX;
+        if (Math.abs(diff) > 40) {
+          if (diff > 0) {
+            // swipe right -> prev
+            photoIndex = (photoIndex - 1 + memoryGallery.length) % memoryGallery.length;
+          } else {
+            photoIndex = (photoIndex + 1) % memoryGallery.length;
+          }
+          updatePhotoGallery();
+        }
+      });
+    }
+    
+    renderDots();
+    updatePhotoGallery();
+    
+    // ----- TABS -----
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const pages = {
+      msgCyber: document.getElementById('msgCyber'),
+      photoCyber: document.getElementById('photoCyber'),
+      giftCyber: document.getElementById('giftCyber')
+    };
+    function switchPage(pageId) {
+      Object.values(pages).forEach(p => p?.classList.remove('active-page'));
+      if (pages[pageId]) pages[pageId].classList.add('active-page');
+      tabBtns.forEach(btn => {
+        const target = btn.getAttribute('data-page');
+        if (target === pageId) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+    }
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-page');
+        if (target && pages[target]) switchPage(target);
+      });
+    });
+    switchPage('msgCyber');
+    
+    // matrix canvas resize (unchanged but keep)
+    const canvas = document.getElementById('matrixCanvas');
+    if (canvas) {
+      let ctx = canvas.getContext('2d');
+      let width = window.innerWidth, height = window.innerHeight;
+      canvas.width = width; canvas.height = height;
+      let drops = [], fontSize = 14, columns = width / fontSize;
+      const matrixChars = "01アイウABCDEFGHJKLMNOPQRSTUVWXYZ";
+      for(let i=0;i<columns;i++) drops[i] = Math.random() * -height;
+      function drawMatrix() {
+        if(!ctx) return;
+        ctx.fillStyle = "rgba(0,0,0,0.05)";
+        ctx.fillRect(0,0,width,height);
+        ctx.fillStyle = "#0f8";
+        ctx.font = fontSize + "px monospace";
+        for(let i=0;i<drops.length;i++) {
+          let txt = matrixChars[Math.floor(Math.random()*matrixChars.length)];
+          ctx.fillText(txt, i*fontSize, drops[i]*fontSize);
+          if(drops[i]*fontSize > height && Math.random() > 0.975) drops[i]=0;
+          drops[i]++;
+        }
+        requestAnimationFrame(drawMatrix);
+      }
+      drawMatrix();
+      window.addEventListener('resize', () => {
+        width = window.innerWidth; height = window.innerHeight;
+        canvas.width = width; canvas.height = height;
+        columns = width / fontSize;
+        drops = [];
+        for(let i=0;i<columns;i++) drops[i] = Math.random() * -height;
+      });
+    }
+  })();
+</script>
+</body>
+</html>
